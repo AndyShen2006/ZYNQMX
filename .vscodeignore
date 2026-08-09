@@ -1,0 +1,10 @@
+.git/**
+.vscode/**
+test/**
+node_modules/**
+*.vsix
+.zynqmx/**
+**/*.log
+**/*.jou
+**/__pycache__/**
+**/*.pyc

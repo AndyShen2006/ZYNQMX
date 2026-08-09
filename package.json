@@ -1,0 +1,168 @@
+{
+  "name": "zynqmx",
+  "displayName": "ZYNQMX",
+  "description": "在 VS Code 中配置 Zynq-7000 PS、Vitis platform/FreeRTOS BSP、JTAG 下载、QSPI 烧录和 XSDB 调试。",
+  "version": "0.3.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "zynq",
+    "fpga",
+    "vivado",
+    "vitis",
+    "freertos",
+    "xsdb",
+    "qspi"
+  ],
+  "activationEvents": [
+    "onView:zynqMx.mainView",
+    "onCommand:zynqMx.openDesigner",
+    "onCommand:zynqMx.generate",
+    "onCommand:zynqMx.buildSoftware",
+    "onCommand:zynqMx.listTargets",
+    "onCommand:zynqMx.programBitstream",
+    "onCommand:zynqMx.programFlash",
+    "onCommand:zynqMx.runApplication",
+    "onCommand:zynqMx.debugApplication",
+    "onCommand:zynqMx.validate"
+  ],
+  "main": "./src/extension.js",
+  "bin": {
+    "zynqmx": "./bin/zynqmx.js"
+  },
+  "scripts": {
+    "test": "node test/run-tests.js",
+    "lint": "node --check src/catalog.js && node --check src/config.js && node --check src/generator.js && node --check src/software.js && node --check src/hardware.js && node --check src/webview.js && node --check src/controller.js && node --check src/extension.js && node --check bin/zynqmx.js",
+    "package": "vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "2.26.1"
+  },
+  "overrides": {
+    "cheerio": "1.0.0-rc.12"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "zynqMx.openDesigner",
+        "title": "ZYNQMX: 打开芯片配置器",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.generate",
+        "title": "ZYNQMX: 生成 BD / XSA",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.buildSoftware",
+        "title": "ZYNQMX: vitis -s 构建 Platform / BSP / FSBL / App",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.listTargets",
+        "title": "ZYNQMX: 扫描 JTAG Targets",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.programBitstream",
+        "title": "ZYNQMX: JTAG 下载 Bitstream",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.programFlash",
+        "title": "ZYNQMX: 烧录 QSPI Flash",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.runApplication",
+        "title": "ZYNQMX: 下载并运行 PS 应用",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.debugApplication",
+        "title": "ZYNQMX: 打开 XSDB 调试终端",
+        "category": "ZYNQMX"
+      },
+      {
+        "command": "zynqMx.validate",
+        "title": "ZYNQMX: 校验配置",
+        "category": "ZYNQMX"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "zynqMx",
+          "title": "ZYNQMX",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "zynqMx": [
+        {
+          "type": "webview",
+          "id": "zynqMx.mainView",
+          "name": "Zynq 配置"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ZYNQMX",
+      "properties": {
+        "zynqMx.vivadoPath": {
+          "type": "string",
+          "default": "",
+          "description": "Vivado 可执行文件。留空时使用环境变量、PATH 或常见安装目录。"
+        },
+        "zynqMx.vitisPath": {
+          "type": "string",
+          "default": "",
+          "description": "Vitis Unified CLI。ZYNQMX 使用 vitis -s Python API，不使用 XSCT 工程命令。"
+        },
+        "zynqMx.xsdbPath": {
+          "type": "string",
+          "default": "",
+          "description": "XSDB 可执行文件，用于 JTAG 下载、运行和交互调试。"
+        },
+        "zynqMx.programFlashPath": {
+          "type": "string",
+          "default": "",
+          "description": "program_flash 可执行文件，用于 BOOT.BIN/QSPI 烧录。"
+        },
+        "zynqMx.hwServerPath": {
+          "type": "string",
+          "default": "",
+          "description": "hw_server 可执行文件；配置允许时会自动启动。"
+        },
+        "zynqMx.manifest": {
+          "type": "string",
+          "default": "zynqmx.json",
+          "description": "相对于工作区根目录的 ZYNQMX 配置文件。"
+        }
+      }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": "zynqmx.json",
+        "url": "./schemas/zynqmx.schema.json"
+      }
+    ]
+  },
+  "files": [
+    "bin",
+    "media",
+    "schemas",
+    "scripts",
+    "src",
+    "README.md",
+    "LICENSE"
+  ]
+}

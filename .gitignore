@@ -1,0 +1,9 @@
+node_modules/
+*.vsix
+.zynqmx/
+zynqmx/generated/
+vivado*.jou
+vivado*.log
+.Xil/
+**/__pycache__/
+*.pyc

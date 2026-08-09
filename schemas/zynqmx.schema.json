@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/zynqmx.schema.json",
+  "title": "ZYNQMX Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "device",
+    "part",
+    "designName",
+    "outputDirectory",
+    "clocks",
+    "axi",
+    "peripherals",
+    "software",
+    "deployment"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "device": { "enum": ["xc7z010", "xc7z020"] },
+    "part": { "type": "string", "pattern": "^xc7z(010|020)" },
+    "designName": { "$ref": "#/$defs/identifier" },
+    "outputDirectory": { "$ref": "#/$defs/path" },
+    "clocks": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/clock" }
+    },
+    "axi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mGp0", "mGp1", "sGp0", "sGp1", "sHp0", "sHp1", "sHp2", "sHp3", "sAcp", "irqF2p"],
+      "properties": {
+        "mGp0": { "type": "boolean" },
+        "mGp1": { "type": "boolean" },
+        "sGp0": { "type": "boolean" },
+        "sGp1": { "type": "boolean" },
+        "sHp0": { "type": "boolean" },
+        "sHp1": { "type": "boolean" },
+        "sHp2": { "type": "boolean" },
+        "sHp3": { "type": "boolean" },
+        "sAcp": { "type": "boolean" },
+        "irqF2p": { "type": "boolean" }
+      }
+    },
+    "peripherals": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/peripheral" }
+    },
+    "software": { "$ref": "#/$defs/software" },
+    "deployment": { "$ref": "#/$defs/deployment" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "frequencyMHz"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "frequencyMHz": { "type": "number", "minimum": 0.1, "maximum": 250 }
+      }
+    },
+    "peripheral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "route", "params"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "route": { "type": "string" },
+        "params": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number", "integer", "boolean"] }
+        }
+      }
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["xsa", "workspace", "outputDirectory", "platform", "applications"],
+      "properties": {
+        "xsa": { "$ref": "#/$defs/path" },
+        "workspace": { "$ref": "#/$defs/path" },
+        "outputDirectory": { "$ref": "#/$defs/path" },
+        "platform": { "$ref": "#/$defs/platform" },
+        "applications": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/application" }
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "processor", "os", "domain", "buildFsbl", "bsp", "freertos"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "processor": { "const": "ps7_cortexa9_0" },
+        "os": { "enum": ["standalone", "freertos10_xilinx"] },
+        "domain": { "$ref": "#/$defs/identifier" },
+        "buildFsbl": { "type": "boolean" },
+        "bsp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stdin", "stdout", "libraries"],
+          "properties": {
+            "stdin": { "type": "string" },
+            "stdout": { "type": "string" },
+            "libraries": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/identifier" }
+            }
+          }
+        },
+        "freertos": { "$ref": "#/$defs/freertos" }
+      }
+    },
+    "freertos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tickRateHz", "maxPriorities", "minimalStackSize", "totalHeapSize",
+        "maxTaskNameLength", "usePreemption", "useTimeSlicing", "useMutexes",
+        "useRecursiveMutexes", "useCountingSemaphores", "stackOverflowCheck",
+        "useAsserts", "useTimers", "timerQueueLength", "timerTaskPriority",
+        "timerTaskStackDepth", "useMallocFailedHook"
+      ],
+      "properties": {
+        "tickRateHz": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "maxPriorities": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "minimalStackSize": { "type": "integer", "minimum": 64 },
+        "totalHeapSize": { "type": "integer", "minimum": 1024 },
+        "maxTaskNameLength": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "usePreemption": { "type": "boolean" },
+        "useTimeSlicing": { "type": "boolean" },
+        "useMutexes": { "type": "boolean" },
+        "useRecursiveMutexes": { "type": "boolean" },
+        "useCountingSemaphores": { "type": "boolean" },
+        "stackOverflowCheck": { "enum": [0, 1, 2] },
+        "useAsserts": { "type": "boolean" },
+        "useTimers": { "type": "boolean" },
+        "timerQueueLength": { "type": "integer", "minimum": 1 },
+        "timerTaskPriority": { "type": "string", "minLength": 1 },
+        "timerTaskStackDepth": { "type": "string", "minLength": 1 },
+        "useMallocFailedHook": { "type": "boolean" }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "template", "sources", "buildConfiguration"],
+      "properties": {
+        "name": { "$ref": "#/$defs/identifier" },
+        "template": {
+          "enum": ["Empty Application(C)", "Hello World", "Peripheral Tests", "FreeRTOS Hello World"]
+        },
+        "sources": { "type": "string" },
+        "buildConfiguration": { "enum": ["debug", "release"] }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hwServerUrl", "autoStartHwServer", "bitstream", "xsa", "fsbl",
+        "application", "bootImage", "targetFilters", "flash", "debug"
+      ],
+      "properties": {
+        "hwServerUrl": { "type": "string", "pattern": "^tcp:[^:]+:[0-9]+$" },
+        "autoStartHwServer": { "type": "boolean" },
+        "bitstream": { "$ref": "#/$defs/path" },
+        "xsa": { "$ref": "#/$defs/path" },
+        "fsbl": { "$ref": "#/$defs/path" },
+        "application": { "$ref": "#/$defs/path" },
+        "bootImage": { "$ref": "#/$defs/path" },
+        "targetFilters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "processor"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "processor": { "type": "string", "minLength": 1 }
+          }
+        },
+        "flash": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "offset", "verify", "blankCheck", "eraseAll", "targetName"],
+          "properties": {
+            "type": {
+              "enum": [
+                "qspi-x4-single", "qspi-x1-single", "qspi-x2-single",
+                "qspi-x8-dual_parallel", "qspi-x4-dual_stacked",
+                "qspi-x1-dual_stacked", "qspi-x2-dual_stacked"
+              ]
+            },
+            "offset": { "type": "string", "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+)$" },
+            "verify": { "type": "boolean" },
+            "blankCheck": { "type": "boolean" },
+            "eraseAll": { "type": "boolean" },
+            "targetName": { "type": "string" }
+          }
+        },
+        "debug": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resetSystem", "programBitstream", "initializePs", "downloadElf",
+            "stopAt", "runAfterDownload"
+          ],
+          "properties": {
+            "resetSystem": { "type": "boolean" },
+            "programBitstream": { "type": "boolean" },
+            "initializePs": { "type": "boolean" },
+            "downloadElf": { "type": "boolean" },
+            "stopAt": { "type": "string" },
+            "runAfterDownload": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}
